@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Дядя Рома — Закрытый разбор + Воркшоп</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #131823;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f4f7fb;
+      --muted: #98a4b8;
+      --accent: #c6f432;
+      --accent-text: #0b0e14;
+      --blue: #3b82f6;
+      --timer-bg: rgba(245, 158, 11, 0.14);
+      --timer-text: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 18px 16px 40px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    h1 {
+      font-size: 28px;
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+    .timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--timer-bg);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      color: var(--timer-text);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .timer strong {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+    }
+    .video-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #101520;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-box video, .video-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: cover;
+    }
+    .video-placeholder {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .video-placeholder .play {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(198, 244, 50, 0.16);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      font-size: 22px;
+    }
+    .cta {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 17px;
+      font-weight: 800;
+      padding: 16px 20px;
+      border-radius: 14px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(198, 244, 50, 0.22);
+      transition: transform 0.12s ease, opacity 0.12s ease;
+      margin-bottom: 24px;
+    }
+    .cta:active { transform: scale(0.985); opacity: 0.92; }
+    .subhead {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      line-height: 1.25;
+    }
+    .bullets {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .bullet {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 15px;
+      color: #dce4f2;
+    }
+    .bullet .chk {
+      flex: 0 0 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(198, 244, 50, 0.16);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+    .bullet strong { color: #ffffff; }
+    .dm-link {
+      display: block;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+    }
+    .dm-link:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.3); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badge" id="badge">ЗАКРЫТЫЙ РАЗБОР + ВОРКШОП</div>
+    <h1 id="headline">Собери свою первую связку с ИИ-агентом за 1 вечер</h1>
+    <div class="timer">доступ сгорит через <strong id="countdown">23:59:59</strong></div>
+
+    <div class="video-box" id="videoBox">
+      <div class="video-placeholder">
+        <div class="play">▶</div>
+        <div>Здесь будет твой VSL-урок.<br/>Вставь ссылку в <code>config.json → workshop.video_url</code></div>
+      </div>
+    </div>
+
+    <button class="cta" id="buyBtn">Забрать воркшоп за 1 500 ₽</button>
+
+    <div class="subhead" id="subhead">После этого воркшопа у тебя на руках будет:</div>
+    <div class="bullets" id="bullets"></div>
+
+    <button class="cta" id="buyBtnBottom">Забрать воркшоп за 1 500 ₽</button>
+
+    <a class="dm-link" id="dmLink" href="https://t.me/RomaKaifa" target="_blank">
+      Нужно внедрение под ключ? Написать Роме в личку →
+    </a>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      try { tg.setHeaderColor("#0b0e14"); tg.setBackgroundColor("#0b0e14"); } catch (e) {}
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const uid = params.get("uid") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? String(tg.initDataUnsafe.user.id) : "0");
+    const src = params.get("src") || "direct";
+
+    function track(eventName) {
+      fetch("/api/event", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: Number(uid) || 0, event: eventName, source: src })
+      }).catch(() => {});
+    }
+
+    function openExternal(url) {
+      if (tg && tg.openLink) {
+        if (url.startsWith("https://t.me/")) {
+          tg.openTelegramLink(url);
+        } else {
+          tg.openLink(url);
+        }
+      } else {
+        window.open(url, "_blank");
+      }
+    }
+
+    const DEFAULT_CFG = {
+      dm_url: "https://t.me/RomaKaifa",
+      workshop: {
+        badge: "ЗАКРЫТЫЙ РАЗБОР + ВОРКШОП",
+        headline: "Собери свою первую связку с ИИ-агентом за 1 вечер",
+        timer_hours: 24,
+        video_url: "",
+        video_poster: "",
+        cta_text: "Забрать воркшоп за 1 500 ₽",
+        payment_url: "https://dydya-roma.ru/neiroduo",
+        personal_cta_text: "Нужно внедрение под ключ? Написать Роме в личку →",
+        subhead: "После этого воркшопа у тебя на руках будет:",
+        bullets: [
+          "<strong>Первая рабочая связка с ИИ-агентом</strong>, которая пишет сценарии, монтирует видео и упаковывает ролики вместо команды",
+          "<strong>Готовая папка-шаблон</strong> (AGENTS.md + проверенные скиллы и промпты), чтобы агент сразу работал в твоём стиле без «нейрослопа»",
+          "<strong>Конвейер на 4 соцсети</strong> (YouTube, Reels, Shorts, ВК) — тратишь в 3–4 раза меньше времени на рутину",
+          "<strong>5 коротких практических уроков</strong> по 12–18 минут: без программирования, повторяешь шаг за шагом за один вечер",
+          "<strong>Два пути заработка:</strong> внедряешь систему в свой блог/бизнес или продаёшь сборку клиентам за 30 000 – 100 000 ₽"
+        ]
+      }
+    };
+
+    function renderConfig(cfg) {
+      const w = cfg.workshop;
+      document.getElementById("badge").textContent = w.badge;
+      document.getElementById("headline").textContent = w.headline;
+      document.getElementById("subhead").textContent = w.subhead;
+      document.getElementById("buyBtn").textContent = w.cta_text;
+      document.getElementById("buyBtnBottom").textContent = w.cta_text;
+      document.getElementById("dmLink").textContent = w.personal_cta_text;
+      document.getElementById("dmLink").href = cfg.dm_url;
+
+      const box = document.getElementById("bullets");
+      box.innerHTML = w.bullets.map(b =>
+        `<div class="bullet"><span class="chk">✓</span><div>${b}</div></div>`
+      ).join("");
+
+      if (w.video_url) {
+        const vbox = document.getElementById("videoBox");
+        if (w.video_url.match(/\.(mp4|webm)(\?|$)/i)) {
+          vbox.innerHTML = `<video controls playsinline preload="metadata" ${w.video_poster ? `poster="${w.video_poster}"` : ""} src="${w.video_url}"></video>`;
+        } else {
+          vbox.innerHTML = `<iframe src="${w.video_url}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+        }
+      }
+
+      const key = "dr_deadline_" + uid;
+      let deadline = Number(localStorage.getItem(key) || 0);
+      const now = Date.now();
+      if (!deadline || deadline < now) {
+        deadline = now + (w.timer_hours || 24) * 3600 * 1000;
+        localStorage.setItem(key, String(deadline));
+      }
+      function tick() {
+        const left = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+        const h = String(Math.floor(left / 3600)).padStart(2, "0");
+        const m = String(Math.floor((left % 3600) / 60)).padStart(2, "0");
+        const s = String(left % 60).padStart(2, "0");
+        document.getElementById("countdown").textContent = `${h}:${m}:${s}`;
+      }
+      tick();
+      setInterval(tick, 1000);
+
+      const handleBuy = () => {
+        track("buy_click");
+        const sep = w.payment_url.includes("?") ? "&" : "?";
+        openExternal(`${w.payment_url}${sep}utm_source=tg_bot&utm_campaign=${encodeURIComponent(src)}`);
+      };
+      document.getElementById("buyBtn").onclick = handleBuy;
+      document.getElementById("buyBtnBottom").onclick = handleBuy;
+      document.getElementById("dmLink").onclick = (e) => {
+        e.preventDefault();
+        track("dm_click");
+        openExternal(cfg.dm_url);
+      };
+    }
+
+    fetch("/api/config")
+      .then(r => { if (!r.ok) throw new Error("no api"); return r.json(); })
+      .then(renderConfig)
+      .catch(() => renderConfig(DEFAULT_CFG));
+
+    track("miniapp_open");
+  </script>
+</body>
+</html>
