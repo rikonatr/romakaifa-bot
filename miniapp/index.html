@@ -4,85 +4,131 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <title>Дядя Рома — Закрытый разбор + Воркшоп</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0b0e14;
-      --card: #131823;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f4f7fb;
-      --muted: #98a4b8;
-      --accent: #c6f432;
-      --accent-text: #0b0e14;
-      --blue: #3b82f6;
-      --timer-bg: rgba(245, 158, 11, 0.14);
-      --timer-text: #fbbf24;
+      --bg: #080808;
+      --ice: #151413;
+      --card: #151210;
+      --accent: #ff683d;
+      --accent-hover: #ff8456;
+      --peach: #ff9e69;
+      --ink: #f9f5ed;
+      --muted: #b2afac;
+      --line: #35312e;
+      --line-warm: #46362e;
+      --cream: #fff6eb;
+      --ease: cubic-bezier(.2, .75, .25, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
       background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      padding: 18px 16px 40px;
+      color: var(--ink);
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    .page {
+      position: relative;
+      isolation: isolate;
+      min-height: 100vh;
+      padding: 18px 16px 44px;
+      background:
+        radial-gradient(ellipse 90% 42% at 50% -6%, rgba(255, 104, 61, 0.24) 0%, rgba(114, 27, 14, 0.18) 38%, transparent 74%),
+        var(--bg);
     }
     .wrap { max-width: 520px; margin: 0 auto; }
-    .badge {
-      display: inline-flex;
+
+    /* Top meta with signature glowing spark */
+    .meta {
+      display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 10px;
       font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
+      font-weight: 600;
       text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 10px;
-    }
-    .badge::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-    }
-    h1 {
-      font-size: 28px;
-      line-height: 1.15;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: 0.095em;
+      color: var(--ink);
       margin-bottom: 14px;
+    }
+    .spark {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff6738;
+      box-shadow: 0 0 18px #ff6834, 0 0 6px #ff9e69;
+      flex: 0 0 auto;
+    }
+    .meta .sep { opacity: 0.45; }
+
+    /* Editorial headline: Inter tight + Cormorant italic accent */
+    h1 {
+      font-family: 'Inter', Arial, sans-serif;
+      font-weight: 400;
+      font-size: clamp(32px, 8.6vw, 44px);
+      line-height: 0.98;
+      letter-spacing: -0.06em;
+      margin-bottom: 16px;
+      color: var(--ink);
+    }
+    h1 em, h2 em {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--peach);
+      letter-spacing: -0.03em;
+      font-size: 1.12em;
+      padding-right: 0.06em;
+    }
+
+    /* Countdown pill in IBM Plex Mono */
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
     }
     .timer {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: var(--timer-bg);
-      border: 1px solid rgba(251, 191, 36, 0.25);
-      color: var(--timer-text);
-      font-size: 14px;
-      font-weight: 600;
+      background: rgba(255, 104, 61, 0.11);
+      border: 1px solid rgba(255, 104, 61, 0.34);
+      color: #ffb18b;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12.5px;
+      letter-spacing: 0.02em;
       padding: 7px 13px;
-      border-radius: 999px;
-      margin-bottom: 18px;
+      border-radius: 99px;
     }
     .timer strong {
+      color: var(--ink);
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.03em;
     }
+
+    /* Video player frame */
     .video-box {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      background: #101520;
-      border-radius: 16px;
+      background:
+        radial-gradient(ellipse 65% 65% at 50% 45%, rgba(255, 96, 25, 0.18), transparent 72%),
+        #100c0a;
+      border-radius: 20px;
       overflow: hidden;
-      border: 1px solid var(--border);
+      border: 1px solid var(--line-warm);
       margin-bottom: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
     .video-box video, .video-box iframe {
       width: 100%;
@@ -92,114 +138,226 @@
     }
     .video-placeholder {
       text-align: center;
-      padding: 20px;
+      padding: 22px;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13.5px;
     }
     .video-placeholder .play {
-      width: 56px;
-      height: 56px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
-      background: rgba(198, 244, 50, 0.16);
-      border: 2px solid var(--accent);
-      color: var(--accent);
+      background: rgba(255, 104, 61, 0.15);
+      border: 1.5px solid var(--accent);
+      color: var(--peach);
       display: flex;
       align-items: center;
       justify-content: center;
       margin: 0 auto 12px;
-      font-size: 22px;
+      font-size: 20px;
+      box-shadow: 0 0 26px rgba(255, 104, 61, 0.28);
     }
+
+    /* Signature pill CTA from CUT-ROOM */
     .cta {
-      display: block;
-      width: 100%;
-      text-align: center;
-      background: var(--accent);
-      color: var(--accent-text);
-      font-size: 17px;
-      font-weight: 800;
-      padding: 16px 20px;
-      border-radius: 14px;
-      text-decoration: none;
-      border: none;
-      cursor: pointer;
-      box-shadow: 0 10px 28px rgba(198, 244, 50, 0.22);
-      transition: transform 0.12s ease, opacity 0.12s ease;
-      margin-bottom: 24px;
-    }
-    .cta:active { transform: scale(0.985); opacity: 0.92; }
-    .subhead {
-      font-size: 19px;
-      font-weight: 700;
-      margin-bottom: 14px;
-      line-height: 1.25;
-    }
-    .bullets {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-    .bullet {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      font-size: 15px;
-      color: #dce4f2;
-    }
-    .bullet .chk {
-      flex: 0 0 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: rgba(198, 244, 50, 0.16);
-      color: var(--accent);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
-      font-weight: 900;
-      margin-top: 2px;
+      width: 100%;
+      border-radius: 99px;
+      background: var(--accent);
+      color: #1c0b04;
+      font-family: 'Inter', Arial, sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      padding: 17px 26px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 12px 30px rgba(255, 104, 61, 0.28);
+      transition: transform 0.2s var(--ease), background 0.2s, box-shadow 0.2s;
+      margin-bottom: 14px;
     }
-    .bullet strong { color: #ffffff; }
+    .cta:hover { background: var(--accent-hover); }
+    .cta:active { transform: scale(0.985); }
+    .cta.cream {
+      background: var(--cream);
+      color: #160e0b;
+      box-shadow: none;
+    }
+
+    /* Models strip from CUT-ROOM */
+    .models {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 0;
+      margin: 6px 0 22px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .model-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    .model-logo { width: 18px; height: 18px; flex: 0 0 auto; }
+
+    /* Section heading */
+    h2 {
+      font-family: 'Inter', Arial, sans-serif;
+      font-weight: 400;
+      font-size: 26px;
+      line-height: 1.06;
+      letter-spacing: -0.05em;
+      margin-bottom: 14px;
+    }
+
+    /* Offer card with signature ember glow */
+    .offer-card {
+      position: relative;
+      border-radius: 24px;
+      padding: 22px 18px;
+      background:
+        radial-gradient(ellipse 95% 65% at 15% 115%, rgba(255, 151, 19, 0.26) 0%, rgba(243, 65, 12, 0.18) 38%, rgba(114, 27, 14, 0.12) 62%, transparent 90%),
+        var(--card);
+      border: 1px solid var(--line-warm);
+      margin-bottom: 18px;
+    }
+    .bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .bullets li {
+      position: relative;
+      padding-left: 24px;
+      font-size: 14.5px;
+      line-height: 1.48;
+      color: #d5c9c3;
+      letter-spacing: -0.015em;
+    }
+    .bullets li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .bullets li strong { color: var(--ink); font-weight: 600; }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      padding-top: 16px;
+      margin-bottom: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .price-row strong {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      color: var(--ink);
+    }
+    .price-row s {
+      font-size: 17px;
+      color: var(--muted);
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    .price-row span {
+      margin-left: auto;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--peach);
+    }
+
+    /* Soft DM link for personal work */
     .dm-link {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
       text-align: center;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13.5px;
       text-decoration: none;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px dashed rgba(255, 255, 255, 0.14);
+      padding: 13px 16px;
+      border-radius: 99px;
+      border: 1px solid var(--line);
+      background: rgba(21, 20, 19, 0.7);
+      transition: color 0.2s, border-color 0.2s;
     }
-    .dm-link:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.3); }
+    .dm-link:hover { color: var(--ink); border-color: var(--line-warm); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="badge" id="badge">ЗАКРЫТЫЙ РАЗБОР + ВОРКШОП</div>
-    <h1 id="headline">Собери свою первую связку с ИИ-агентом за 1 вечер</h1>
-    <div class="timer">доступ сгорит через <strong id="countdown">23:59:59</strong></div>
-
-    <div class="video-box" id="videoBox">
-      <div class="video-placeholder">
-        <div class="play">▶</div>
-        <div>Здесь будет твой VSL-урок.<br/>Вставь ссылку в <code>config.json → workshop.video_url</code></div>
+  <div class="page">
+    <div class="wrap">
+      <div class="meta">
+        <i class="spark"></i>
+        <span id="badge">Закрытый разбор</span>
+        <span class="sep">/</span>
+        <span>Воркшоп</span>
       </div>
+
+      <h1 id="headline">Первая связка с <em>ИИ-агентом</em> за 1 вечер</h1>
+
+      <div class="timer-row">
+        <div class="timer">доступ сгорит через <strong id="countdown">23:59:59</strong></div>
+      </div>
+
+      <div class="video-box" id="videoBox">
+        <div class="video-placeholder">
+          <div class="play">▶</div>
+          <div>Здесь будет твой VSL-урок.<br/>Добавь ссылку в <code>video_url</code></div>
+        </div>
+      </div>
+
+      <button class="cta" id="buyBtn">Забрать воркшоп за 1 500 ₽</button>
+
+      <div class="models" aria-label="Нейросети">
+        <span class="model-item">
+          <svg class="model-logo" viewBox="0 0 24 24" fill="none"><path d="M12 2.2L13.55 8.2L18.9 4.9L15.6 10.25L21.8 12L15.6 13.75L18.9 19.1L13.55 15.8L12 21.8L10.45 15.8L5.1 19.1L8.4 13.75L2.2 12L8.4 10.25L5.1 4.9L10.45 8.2L12 2.2Z" fill="#D97757"/></svg>
+          Claude
+        </span>
+        <span class="model-item">
+          <svg class="model-logo" viewBox="0 0 24 24" fill="none"><path d="M19.15 9.85a4.6 4.6 0 0 0-.4-3.78 4.66 4.66 0 0 0-5.02-2.24A4.6 4.6 0 0 0 10.26 2a4.66 4.66 0 0 0-4.45 3.22 4.6 4.6 0 0 0-3.08 2.23 4.66 4.66 0 0 0 .57 5.46 4.6 4.6 0 0 0 .4 3.78 4.66 4.66 0 0 0 5.02 2.24A4.6 4.6 0 0 0 12.19 21a4.66 4.66 0 0 0 4.45-3.22 4.6 4.6 0 0 0 3.08-2.23 4.66 4.66 0 0 0-.57-5.7Zm-6.96 9.65a3.46 3.46 0 0 1-2.22-.8l.11-.06 3.69-2.13a.6.6 0 0 0 .3-.52v-5.2l1.56.9a.06.06 0 0 1 .03.04v4.31a3.48 3.48 0 0 1-3.47 3.46ZM4.74 16.3a3.46 3.46 0 0 1-.41-2.33l.11.07 3.69 2.13a.6.6 0 0 0 .6 0l4.5-2.6v1.8a.06.06 0 0 1-.02.05l-3.73 2.15a3.48 3.48 0 0 1-4.74-1.27ZM3.77 8.23a3.46 3.46 0 0 1 1.81-1.52v4.39a.6.6 0 0 0 .3.52l4.5 2.6-1.56.9a.06.06 0 0 1-.05 0L5.04 12.97a3.48 3.48 0 0 1-1.27-4.74Zm12.82 2.98-4.5-2.6 1.56-.9a.06.06 0 0 1 .05 0l3.73 2.15a3.47 3.47 0 0 1-.54 6.27v-4.4a.6.6 0 0 0-.3-.52Zm1.55-2.34-.11-.07-3.69-2.13a.6.6 0 0 0-.6 0l-4.5 2.6V7.47a.06.06 0 0 1 .02-.05l3.73-2.15a3.47 3.47 0 0 1 5.15 3.6Zm-9.76 3.21-1.56-.9a.06.06 0 0 1-.03-.04V6.83a3.47 3.47 0 0 1 5.69-2.67l-.11.06-3.69 2.13a.6.6 0 0 0-.3.52v5.21Zm.85-1.83 2-1.16 2.01 1.16v2.31l-2.01 1.16-2-1.16v-2.31Z" fill="#10A37F"/></svg>
+          ChatGPT
+        </span>
+        <span class="model-item">
+          <svg class="model-logo" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gemG" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#4F7CFF"/><stop offset="55%" stop-color="#8E6BFF"/><stop offset="100%" stop-color="#FF6B9D"/></linearGradient></defs><path d="M12 2C12 7.5 16.5 12 22 12C16.5 12 12 16.5 12 22C12 16.5 7.5 12 2 12C7.5 12 12 7.5 12 2Z" fill="url(#gemG)"/></svg>
+          Gemini
+        </span>
+      </div>
+
+      <div class="offer-card">
+        <h2 id="subhead">Что будет у тебя <em>на руках</em></h2>
+        <ul class="bullets" id="bullets"></ul>
+        <div class="price-row">
+          <strong id="priceNow">1 500 ₽</strong>
+          <s id="priceOld">4 900 ₽</s>
+          <span>доступ сразу</span>
+        </div>
+        <button class="cta cream" id="buyBtnBottom">Хочу на воркшоп</button>
+      </div>
+
+      <a class="dm-link" id="dmLink" href="https://t.me/RomaKaifa" target="_blank">
+        Нужно внедрение под ключ? Написать Дяде Роме →
+      </a>
     </div>
-
-    <button class="cta" id="buyBtn">Забрать воркшоп за 1 500 ₽</button>
-
-    <div class="subhead" id="subhead">После этого воркшопа у тебя на руках будет:</div>
-    <div class="bullets" id="bullets"></div>
-
-    <button class="cta" id="buyBtnBottom">Забрать воркшоп за 1 500 ₽</button>
-
-    <a class="dm-link" id="dmLink" href="https://t.me/RomaKaifa" target="_blank">
-      Нужно внедрение под ключ? Написать Роме в личку →
-    </a>
   </div>
 
   <script>
@@ -207,7 +365,7 @@
     if (tg) {
       tg.ready();
       tg.expand();
-      try { tg.setHeaderColor("#0b0e14"); tg.setBackgroundColor("#0b0e14"); } catch (e) {}
+      try { tg.setHeaderColor("#080808"); tg.setBackgroundColor("#080808"); } catch (e) {}
     }
 
     const params = new URLSearchParams(window.location.search);
@@ -224,76 +382,98 @@
 
     function openExternal(url) {
       if (tg && tg.openLink) {
-        if (url.startsWith("https://t.me/")) {
-          tg.openTelegramLink(url);
-        } else {
-          tg.openLink(url);
-        }
+        if (url.startsWith("https://t.me/")) tg.openTelegramLink(url);
+        else tg.openLink(url);
       } else {
         window.open(url, "_blank");
       }
     }
 
+    const DEFAULT_CFG = {
+      dm_url: "https://t.me/RomaKaifa",
+      workshop: {
+        badge: "Закрытый разбор",
+        headline_html: "Первая связка с <em>ИИ-агентом</em> за 1 вечер",
+        subhead_html: "Что будет у тебя <em>на руках</em>",
+        price_now: "1 500 ₽",
+        price_old: "4 900 ₽",
+        timer_hours: 24,
+        video_url: "",
+        video_poster: "",
+        cta_text: "Забрать воркшоп за 1 500 ₽",
+        cta_bottom_text: "Хочу на воркшоп",
+        payment_url: "https://dydya-roma.ru/neiroduo",
+        personal_cta_text: "Нужно внедрение под ключ? Написать Дяде Роме →",
+        bullets: [
+          "<strong>Первая рабочая связка с ИИ-агентом</strong>, которая пишет сценарии, монтирует видео и упаковывает ролики вместо команды",
+          "<strong>Готовая папка-шаблон</strong> (инструкции + проверенные скиллы и промпты), чтобы ИИ сразу работал в твоём стиле без «нейрослопа»",
+          "<strong>Конвейер на 4 соцсети</strong> (YouTube, Reels, Shorts, ВК) — тратишь в 3–4 раза меньше времени на рутину",
+          "<strong>Практические уроки без кода</strong> — повторяешь шаг за шагом и запускаешь своего нейросотрудника за один вечер",
+          "<strong>Два пути заработка:</strong> внедряешь систему в свой блог/бизнес или собираешь такие связки клиентам за 30 000 – 100 000 ₽"
+        ]
+      }
+    };
+
+    function renderConfig(cfg) {
+      const w = cfg.workshop;
+      document.getElementById("badge").textContent = w.badge || DEFAULT_CFG.workshop.badge;
+      document.getElementById("headline").innerHTML = w.headline_html || w.headline || DEFAULT_CFG.workshop.headline_html;
+      document.getElementById("subhead").innerHTML = w.subhead_html || w.subhead || DEFAULT_CFG.workshop.subhead_html;
+      document.getElementById("priceNow").textContent = w.price_now || DEFAULT_CFG.workshop.price_now;
+      document.getElementById("priceOld").textContent = w.price_old || DEFAULT_CFG.workshop.price_old;
+      document.getElementById("buyBtn").textContent = w.cta_text || DEFAULT_CFG.workshop.cta_text;
+      document.getElementById("buyBtnBottom").textContent = w.cta_bottom_text || w.cta_text || DEFAULT_CFG.workshop.cta_bottom_text;
+      document.getElementById("dmLink").textContent = w.personal_cta_text || DEFAULT_CFG.workshop.personal_cta_text;
+      document.getElementById("dmLink").href = cfg.dm_url || DEFAULT_CFG.dm_url;
+
+      const box = document.getElementById("bullets");
+      box.innerHTML = (w.bullets || DEFAULT_CFG.workshop.bullets).map(b => `<li>${b}</li>`).join("");
+
+      if (w.video_url) {
+        const vbox = document.getElementById("videoBox");
+        if (w.video_url.match(/\.(mp4|webm)(\?|$)/i)) {
+          vbox.innerHTML = `<video controls playsinline preload="metadata" ${w.video_poster ? `poster="${w.video_poster}"` : ""} src="${w.video_url}"></video>`;
+        } else {
+          vbox.innerHTML = `<iframe src="${w.video_url}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+        }
+      }
+
+      const key = "dr_deadline_" + uid;
+      let deadline = Number(localStorage.getItem(key) || 0);
+      const now = Date.now();
+      if (!deadline || deadline < now) {
+        deadline = now + (w.timer_hours || 24) * 3600 * 1000;
+        localStorage.setItem(key, String(deadline));
+      }
+      function tick() {
+        const left = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+        const h = String(Math.floor(left / 3600)).padStart(2, "0");
+        const m = String(Math.floor((left % 3600) / 60)).padStart(2, "0");
+        const s = String(left % 60).padStart(2, "0");
+        document.getElementById("countdown").textContent = `${h}:${m}:${s}`;
+      }
+      tick();
+      setInterval(tick, 1000);
+
+      const handleBuy = () => {
+        track("buy_click");
+        const pay = w.payment_url || DEFAULT_CFG.workshop.payment_url;
+        const sep = pay.includes("?") ? "&" : "?";
+        openExternal(`${pay}${sep}utm_source=tg_bot&utm_campaign=${encodeURIComponent(src)}`);
+      };
+      document.getElementById("buyBtn").onclick = handleBuy;
+      document.getElementById("buyBtnBottom").onclick = handleBuy;
+      document.getElementById("dmLink").onclick = (e) => {
+        e.preventDefault();
+        track("dm_click");
+        openExternal(cfg.dm_url || DEFAULT_CFG.dm_url);
+      };
+    }
+
     fetch("/api/config")
-      .then(r => r.json())
-      .then(cfg => {
-        const w = cfg.workshop;
-        document.getElementById("badge").textContent = w.badge;
-        document.getElementById("headline").textContent = w.headline;
-        document.getElementById("subhead").textContent = w.subhead;
-        document.getElementById("buyBtn").textContent = w.cta_text;
-        document.getElementById("buyBtnBottom").textContent = w.cta_text;
-        document.getElementById("dmLink").textContent = w.personal_cta_text;
-        document.getElementById("dmLink").href = cfg.dm_url;
-
-        // Render bullets
-        const box = document.getElementById("bullets");
-        box.innerHTML = w.bullets.map(b =>
-          `<div class="bullet"><span class="chk">✓</span><div>${b}</div></div>`
-        ).join("");
-
-        // Render video (MP4 or iframe embed like Kinescope / VK)
-        if (w.video_url) {
-          const vbox = document.getElementById("videoBox");
-          if (w.video_url.match(/\.(mp4|webm)(\?|$)/i)) {
-            vbox.innerHTML = `<video controls playsinline preload="metadata" ${w.video_poster ? `poster="${w.video_poster}"` : ""} src="${w.video_url}"></video>`;
-          } else {
-            vbox.innerHTML = `<iframe src="${w.video_url}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
-          }
-        }
-
-        // Countdown timer (persistent per user for timer_hours)
-        const key = "dr_deadline_" + uid;
-        let deadline = Number(localStorage.getItem(key) || 0);
-        const now = Date.now();
-        if (!deadline || deadline < now) {
-          deadline = now + (w.timer_hours || 24) * 3600 * 1000;
-          localStorage.setItem(key, String(deadline));
-        }
-        function tick() {
-          const left = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
-          const h = String(Math.floor(left / 3600)).padStart(2, "0");
-          const m = String(Math.floor((left % 3600) / 60)).padStart(2, "0");
-          const s = String(left % 60).padStart(2, "0");
-          document.getElementById("countdown").textContent = `${h}:${m}:${s}`;
-        }
-        tick();
-        setInterval(tick, 1000);
-
-        // Button handlers
-        const handleBuy = () => {
-          track("buy_click");
-          const sep = w.payment_url.includes("?") ? "&" : "?";
-          openExternal(`${w.payment_url}${sep}utm_source=tg_bot&utm_campaign=${encodeURIComponent(src)}`);
-        };
-        document.getElementById("buyBtn").onclick = handleBuy;
-        document.getElementById("buyBtnBottom").onclick = handleBuy;
-        document.getElementById("dmLink").onclick = (e) => {
-          e.preventDefault();
-          track("dm_click");
-          openExternal(cfg.dm_url);
-        };
-      });
+      .then(r => { if (!r.ok) throw new Error("no api"); return r.json(); })
+      .then(renderConfig)
+      .catch(() => renderConfig(DEFAULT_CFG));
 
     track("miniapp_open");
   </script>
