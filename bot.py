@@ -17,14 +17,16 @@ import json
 import logging
 import os
 import sqlite3
+import uuid
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlencode
 
 from aiohttp import web
 from aiogram import Bot, Dispatcher, F
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ChatMemberStatus, ParseMode
+from aiogram.exceptions import TelegramForbiddenError, TelegramRetryAfter
 from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import (
     CallbackQuery,
@@ -79,11 +81,16 @@ def init_db() -> None:
                 last_magnet TEXT,
                 last_source TEXT,
                 subscribed INTEGER DEFAULT 0,
+                blocked INTEGER DEFAULT 0,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
             """
         )
+        # Safe migration for existing databases
+        cols = [r[1] for r in conn.execute("PRAGMA table_info(users)").fetchall()]
+        if "blocked" not in cols:
+            conn.execute("ALTER TABLE users ADD COLUMN blocked INTEGER DEFAULT 0")
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS events (
@@ -126,12 +133,28 @@ def upsert_user(
                     last_magnet = COALESCE(?, last_magnet),
                     last_source = COALESCE(?, last_source),
                     subscribed = COALESCE(?, subscribed),
+                    blocked = 0,
                     updated_at = CURRENT_TIMESTAMP
                 WHERE user_id = ?
                 """,
                 (username, first_name, magnet, source, subscribed, user_id),
             )
         conn.commit()
+
+
+def mark_user_blocked(user_id: int) -> None:
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.execute("UPDATE users SET blocked = 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?", (user_id,))
+        conn.commit()
+
+
+def get_broadcast_recipients(only_subscribed: bool = False) -> List[int]:
+    with sqlite3.connect(DB_PATH) as conn:
+        if only_subscribed:
+            rows = conn.execute("SELECT user_id FROM users WHERE blocked = 0 AND subscribed = 1").fetchall()
+        else:
+            rows = conn.execute("SELECT user_id FROM users WHERE blocked = 0").fetchall()
+    return [r[0] for r in rows]
 
 
 def log_event(user_id: int, event: str, magnet: str = "", source: str = "") -> None:
@@ -318,7 +341,8 @@ async def cmd_stats(message: Message) -> None:
         return
     with sqlite3.connect(DB_PATH) as conn:
         total_users = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
-        sub_users = conn.execute("SELECT COUNT(*) FROM users WHERE subscribed = 1").fetchone()[0]
+        active_users = conn.execute("SELECT COUNT(*) FROM users WHERE blocked = 0").fetchone()[0]
+        sub_users = conn.execute("SELECT COUNT(*) FROM users WHERE blocked = 0 AND subscribed = 1").fetchone()[0]
         by_src = conn.execute(
             """
             SELECT source,
@@ -336,13 +360,178 @@ async def cmd_stats(message: Message) -> None:
 
     lines = [
         "<b>📊 Статистика воронки</b>",
-        f"Всего людей в боте: <b>{total_users}</b> (подписались на ТГ: <b>{sub_users}</b>)",
+        f"Всего в базе: <b>{total_users}</b> | живых: <b>{active_users}</b> | подписаны на ТГ: <b>{sub_users}</b>",
         "",
         "<b>По источникам (роликам):</b>",
     ]
     for src, st, pdf, op, buy, dm in by_src:
         lines.append(f"• <code>{src or 'direct'}</code>: старт {st} | PDF {pdf} | урок {op} | оплата {buy} | личка {dm}")
     await message.answer("\n".join(lines))
+
+
+# --- Admin Broadcast (/send via Reply) ---
+
+PENDING_BROADCASTS: Dict[str, Dict[str, Any]] = {}
+
+
+@dp.message(Command("admin"))
+async def cmd_admin_help(message: Message) -> None:
+    u = message.from_user
+    if not u or (ADMIN_IDS and u.id not in ADMIN_IDS):
+        return
+    await message.answer(
+        "<b>🛠 Команды админа</b>\n\n"
+        "• <code>/stats</code> — статистика по базе и роликам\n"
+        "• <code>/send</code> — ответь (Reply) на любое сообщение (текст, фото, видео, кружок, голосовое, PDF), чтобы сделать рассылку\n"
+        "• <code>/send Текст кнопки | https://ссылка</code> — рассылка с URL-кнопкой\n"
+        "• <code>/send Смотреть урок | miniapp</code> — рассылка с кнопкой открытия Mini App"
+    )
+
+
+def _parse_broadcast_button(args: Optional[str]) -> Optional[Tuple[str, str]]:
+    if not args or "|" not in args:
+        return None
+    label, target = args.split("|", 1)
+    label, target = label.strip(), target.strip()
+    if not label or not target:
+        return None
+    return label, target
+
+
+def _build_broadcast_markup(btn: Optional[Tuple[str, str]], user_id: int) -> Optional[InlineKeyboardMarkup]:
+    if not btn:
+        return None
+    label, target = btn
+    if target.lower() == "miniapp" and MINIAPP_URL:
+        sep = "&" if "?" in MINIAPP_URL else "?"
+        url = f"{MINIAPP_URL}{sep}{urlencode({'uid': user_id, 'src': 'broadcast'})}"
+        return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=label, web_app=WebAppInfo(url=url))]])
+    if target.startswith(("http://", "https://", "tg://")):
+        return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=label, url=target)]])
+    return None
+
+
+@dp.message(Command("send"))
+async def cmd_send(message: Message, command: CommandObject) -> None:
+    u = message.from_user
+    if not u or (ADMIN_IDS and u.id not in ADMIN_IDS):
+        return
+    src_msg = message.reply_to_message
+    if not src_msg:
+        await message.answer(
+            "Чтобы сделать рассылку:\n"
+            "1) Сначала отправь сюда готовый пост (текст, фото, видео, кружок, голосовое или файл).\n"
+            "2) Ответь на него (Reply) командой <code>/send</code>\n\n"
+            "Если нужна кнопка под постом:\n"
+            "<code>/send Забрать воркшоп | https://dydya-roma.ru/neiroduo</code>\n"
+            "или для Mini App:\n"
+            "<code>/send Смотреть урок | miniapp</code>"
+        )
+        return
+
+    btn = _parse_broadcast_button(command.args)
+    if command.args and not btn:
+        await message.answer(
+            "Не понял формат кнопки. Пиши через вертикальную черту:\n"
+            "<code>/send Текст кнопки | https://ссылка</code> (или <code>miniapp</code> вместо ссылки)."
+        )
+        return
+
+    all_cnt = len(get_broadcast_recipients(only_subscribed=False))
+    sub_cnt = len(get_broadcast_recipients(only_subscribed=True))
+    token = uuid.uuid4().hex[:10]
+    PENDING_BROADCASTS[token] = {
+        "from_chat_id": src_msg.chat.id,
+        "message_id": src_msg.message_id,
+        "button": btn,
+        "admin_id": u.id,
+    }
+
+    btn_info = f"\nКнопка: <b>{btn[0]}</b> → <code>{btn[1]}</code>" if btn else ""
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text=f"✅ Отправить всем ({all_cnt} чел.)", callback_data=f"bc:all:{token}")],
+            [InlineKeyboardButton(text=f"✅ Только подписчикам ТГ ({sub_cnt} чел.)", callback_data=f"bc:sub:{token}")],
+            [InlineKeyboardButton(text="❌ Отмена", callback_data=f"bc:cancel:{token}")],
+        ]
+    )
+    await message.answer(
+        f"<b>📣 Подтверди рассылку</b>{btn_info}\n\n"
+        f"Пост будет отправлен 1 в 1 (со всеми медиа и форматированием).\nКому отправляем?",
+        reply_markup=kb,
+    )
+
+
+@dp.callback_query(F.data.startswith("bc:"))
+async def cb_broadcast(callback: CallbackQuery, bot: Bot) -> None:
+    u = callback.from_user
+    if ADMIN_IDS and u.id not in ADMIN_IDS:
+        await callback.answer("Нет доступа", show_alert=True)
+        return
+    parts = (callback.data or "").split(":", 2)
+    if len(parts) != 3:
+        return
+    action, token = parts[1], parts[2]
+    job = PENDING_BROADCASTS.pop(token, None)
+
+    if action == "cancel":
+        await callback.answer("Отменено")
+        if callback.message:
+            await callback.message.edit_text("❌ Рассылка отменена.")
+        return
+
+    if not job:
+        await callback.answer("Рассылка уже запущена или устарела", show_alert=True)
+        return
+
+    only_sub = action == "sub"
+    recipients = get_broadcast_recipients(only_subscribed=only_sub)
+    await callback.answer("Запускаю рассылку...")
+    if callback.message:
+        await callback.message.edit_text(f"🚀 Запустил рассылку на <b>{len(recipients)}</b> чел...")
+
+    sent = 0
+    blocked = 0
+    failed = 0
+    for uid in recipients:
+        markup = _build_broadcast_markup(job["button"], uid)
+        try:
+            await bot.copy_message(
+                chat_id=uid,
+                from_chat_id=job["from_chat_id"],
+                message_id=job["message_id"],
+                reply_markup=markup,
+            )
+            sent += 1
+        except TelegramRetryAfter as e:
+            await asyncio.sleep(float(e.retry_after) + 0.5)
+            try:
+                await bot.copy_message(
+                    chat_id=uid,
+                    from_chat_id=job["from_chat_id"],
+                    message_id=job["message_id"],
+                    reply_markup=markup,
+                )
+                sent += 1
+            except Exception:
+                failed += 1
+        except TelegramForbiddenError:
+            blocked += 1
+            mark_user_blocked(uid)
+        except Exception as exc:
+            log.warning("Broadcast error for user %s: %s", uid, exc)
+            failed += 1
+        await asyncio.sleep(0.05)
+
+    log_event(u.id, "broadcast_done", "sub" if only_sub else "all", f"sent={sent},blocked={blocked}")
+    report = (
+        "<b>✅ Рассылка завершена</b>\n"
+        f"Доставлено: <b>{sent}</b>\n"
+        f"Заблокировали бота: <b>{blocked}</b>\n"
+        f"Ошибок: <b>{failed}</b>"
+    )
+    if callback.message:
+        await callback.message.edit_text(report)
 
 
 @dp.message(F.text)
