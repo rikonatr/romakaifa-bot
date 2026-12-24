@@ -190,10 +190,10 @@
     .models {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      justify-content: center;
+      gap: 22px;
       padding: 14px 0;
-      margin: 6px 0 22px;
+      margin: 2px 0 22px;
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
       flex-wrap: wrap;
@@ -306,14 +306,7 @@
 <body>
   <div class="page">
     <div class="wrap">
-      <div class="meta">
-        <i class="spark"></i>
-        <span id="badge">Закрытый разбор</span>
-        <span class="sep">/</span>
-        <span>Воркшоп</span>
-      </div>
-
-      <h1 id="headline">Первая связка с <em>ИИ-агентом</em> за 1 вечер</h1>
+      <h1 id="headline">Создай <em>ИИ-агента</em> за вечер и получай клиентов на автомате</h1>
 
       <div class="timer-row">
         <div class="timer">доступ сгорит через <strong id="countdown">23:59:59</strong></div>
@@ -346,12 +339,11 @@
       <div class="offer-card">
         <h2 id="subhead">Что будет у тебя <em>на руках</em></h2>
         <ul class="bullets" id="bullets"></ul>
-        <div class="price-row">
+        <div class="price-row" style="margin-bottom:0">
           <strong id="priceNow">1 500 ₽</strong>
           <s id="priceOld">4 900 ₽</s>
           <span>доступ сразу</span>
         </div>
-        <button class="cta cream" id="buyBtnBottom">Хочу на воркшоп</button>
       </div>
 
       <a class="dm-link" id="dmLink" href="https://t.me/RomaKaifa" target="_blank">
@@ -392,8 +384,7 @@
     const DEFAULT_CFG = {
       dm_url: "https://t.me/RomaKaifa",
       workshop: {
-        badge: "Закрытый разбор",
-        headline_html: "Первая связка с <em>ИИ-агентом</em> за 1 вечер",
+        headline_html: "Создай <em>ИИ-агента</em> за вечер и получай клиентов на автомате",
         subhead_html: "Что будет у тебя <em>на руках</em>",
         price_now: "1 500 ₽",
         price_old: "4 900 ₽",
@@ -401,28 +392,24 @@
         video_url: "",
         video_poster: "",
         cta_text: "Забрать воркшоп за 1 500 ₽",
-        cta_bottom_text: "Хочу на воркшоп",
         payment_url: "https://dydya-roma.ru/neiroduo",
         personal_cta_text: "Нужно внедрение под ключ? Написать Дяде Роме →",
         bullets: [
           "<strong>Первая рабочая связка с ИИ-агентом</strong>, которая пишет сценарии, монтирует видео и упаковывает ролики вместо команды",
           "<strong>Готовая папка-шаблон</strong> (инструкции + проверенные скиллы и промпты), чтобы ИИ сразу работал в твоём стиле без «нейрослопа»",
           "<strong>Конвейер на 4 соцсети</strong> (YouTube, Reels, Shorts, ВК) — тратишь в 3–4 раза меньше времени на рутину",
-          "<strong>Практические уроки без кода</strong> — повторяешь шаг за шагом и запускаешь своего нейросотрудника за один вечер",
-          "<strong>Два пути заработка:</strong> внедряешь систему в свой блог/бизнес или собираешь такие связки клиентам за 30 000 – 100 000 ₽"
+          "<strong>Практические уроки без кода</strong> — повторяешь шаг за шагом и запускаешь своего нейросотрудника за один вечер"
         ]
       }
     };
 
     function renderConfig(cfg) {
       const w = cfg.workshop;
-      document.getElementById("badge").textContent = w.badge || DEFAULT_CFG.workshop.badge;
       document.getElementById("headline").innerHTML = w.headline_html || w.headline || DEFAULT_CFG.workshop.headline_html;
       document.getElementById("subhead").innerHTML = w.subhead_html || w.subhead || DEFAULT_CFG.workshop.subhead_html;
       document.getElementById("priceNow").textContent = w.price_now || DEFAULT_CFG.workshop.price_now;
       document.getElementById("priceOld").textContent = w.price_old || DEFAULT_CFG.workshop.price_old;
       document.getElementById("buyBtn").textContent = w.cta_text || DEFAULT_CFG.workshop.cta_text;
-      document.getElementById("buyBtnBottom").textContent = w.cta_bottom_text || w.cta_text || DEFAULT_CFG.workshop.cta_bottom_text;
       document.getElementById("dmLink").textContent = w.personal_cta_text || DEFAULT_CFG.workshop.personal_cta_text;
       document.getElementById("dmLink").href = cfg.dm_url || DEFAULT_CFG.dm_url;
 
@@ -462,7 +449,6 @@
         openExternal(`${pay}${sep}utm_source=tg_bot&utm_campaign=${encodeURIComponent(src)}`);
       };
       document.getElementById("buyBtn").onclick = handleBuy;
-      document.getElementById("buyBtnBottom").onclick = handleBuy;
       document.getElementById("dmLink").onclick = (e) => {
         e.preventDefault();
         track("dm_click");
