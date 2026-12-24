@@ -284,23 +284,36 @@
       color: var(--peach);
     }
 
-    /* Soft DM link for personal work */
+    /* Soft DM block for personal work */
+    .dm-block {
+      margin-top: 22px;
+      text-align: center;
+    }
+    .dm-label {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
     .dm-link {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      width: 100%;
       text-align: center;
-      color: var(--muted);
-      font-size: 13.5px;
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
       text-decoration: none;
-      padding: 13px 16px;
+      padding: 14px 20px;
       border-radius: 99px;
-      border: 1px solid var(--line);
-      background: rgba(21, 20, 19, 0.7);
-      transition: color 0.2s, border-color 0.2s;
+      border: 1px solid var(--line-warm);
+      background: rgba(21, 20, 19, 0.85);
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
     }
-    .dm-link:hover { color: var(--ink); border-color: var(--line-warm); }
+    .dm-link:hover { border-color: var(--accent); background: rgba(255, 104, 61, 0.08); }
   </style>
 </head>
 <body>
@@ -339,16 +352,20 @@
       <div class="offer-card">
         <h2 id="subhead">Что будет у тебя <em>на руках</em></h2>
         <ul class="bullets" id="bullets"></ul>
-        <div class="price-row" style="margin-bottom:0">
+        <div class="price-row">
           <strong id="priceNow">1 500 ₽</strong>
           <s id="priceOld">4 900 ₽</s>
           <span>доступ сразу</span>
         </div>
+        <button class="cta cream" id="buyBtn2" style="margin-bottom:0">Забрать воркшоп за 1 500 ₽</button>
       </div>
 
-      <a class="dm-link" id="dmLink" href="https://t.me/RomaKaifa" target="_blank">
-        Нужно внедрение под ключ? Написать Дяде Роме →
-      </a>
+      <div class="dm-block">
+        <div class="dm-label" id="dmLabel">Нужно индивидуальное внедрение агента под ключ?</div>
+        <a class="dm-link" id="dmLink" href="https://t.me/RomaKaifa" target="_blank">
+          Связаться с Романом →
+        </a>
+      </div>
     </div>
   </div>
 
@@ -393,7 +410,8 @@
         video_poster: "",
         cta_text: "Забрать воркшоп за 1 500 ₽",
         payment_url: "https://dydya-roma.ru/neiroduo",
-        personal_cta_text: "Нужно внедрение под ключ? Написать Дяде Роме →",
+        personal_label: "Нужно индивидуальное внедрение агента под ключ?",
+        personal_cta_text: "Связаться с Романом →",
         bullets: [
           "<strong>Первая рабочая связка с ИИ-агентом</strong>, которая пишет сценарии, монтирует видео и упаковывает ролики вместо команды",
           "<strong>Готовая папка-шаблон</strong> (инструкции + проверенные скиллы и промпты), чтобы ИИ сразу работал в твоём стиле без «нейрослопа»",
@@ -409,7 +427,10 @@
       document.getElementById("subhead").innerHTML = w.subhead_html || w.subhead || DEFAULT_CFG.workshop.subhead_html;
       document.getElementById("priceNow").textContent = w.price_now || DEFAULT_CFG.workshop.price_now;
       document.getElementById("priceOld").textContent = w.price_old || DEFAULT_CFG.workshop.price_old;
-      document.getElementById("buyBtn").textContent = w.cta_text || DEFAULT_CFG.workshop.cta_text;
+      const ctaText = w.cta_text || DEFAULT_CFG.workshop.cta_text;
+      document.getElementById("buyBtn").textContent = ctaText;
+      document.getElementById("buyBtn2").textContent = ctaText;
+      document.getElementById("dmLabel").textContent = w.personal_label || DEFAULT_CFG.workshop.personal_label;
       document.getElementById("dmLink").textContent = w.personal_cta_text || DEFAULT_CFG.workshop.personal_cta_text;
       document.getElementById("dmLink").href = cfg.dm_url || DEFAULT_CFG.dm_url;
 
@@ -449,6 +470,7 @@
         openExternal(`${pay}${sep}utm_source=tg_bot&utm_campaign=${encodeURIComponent(src)}`);
       };
       document.getElementById("buyBtn").onclick = handleBuy;
+      document.getElementById("buyBtn2").onclick = handleBuy;
       document.getElementById("dmLink").onclick = (e) => {
         e.preventDefault();
         track("dm_click");
