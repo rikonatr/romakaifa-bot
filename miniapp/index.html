@@ -332,7 +332,7 @@
         </div>
       </div>
 
-      <button class="cta" id="buyBtn">Забрать воркшоп за 1 500 ₽</button>
+      <button class="cta" id="buyBtn">Забрать воркшоп за 1 990 ₽</button>
 
       <div class="models" aria-label="Нейросети">
         <span class="model-item">
@@ -353,11 +353,11 @@
         <h2 id="subhead">Что будет у тебя <em>на руках</em></h2>
         <ul class="bullets" id="bullets"></ul>
         <div class="price-row">
-          <strong id="priceNow">1 500 ₽</strong>
+          <strong id="priceNow">1 990 ₽</strong>
           <s id="priceOld">4 900 ₽</s>
           <span>доступ сразу</span>
         </div>
-        <button class="cta cream" id="buyBtn2" style="margin-bottom:0">Забрать воркшоп за 1 500 ₽</button>
+        <button class="cta cream" id="buyBtn2" style="margin-bottom:0">Забрать воркшоп за 1 990 ₽</button>
       </div>
 
       <div class="dm-block">
@@ -403,12 +403,12 @@
       workshop: {
         headline_html: "Создай <em>ИИ-агента</em> за вечер и получай клиентов на автомате",
         subhead_html: "Что будет у тебя <em>на руках</em>",
-        price_now: "1 500 ₽",
+        price_now: "1 990 ₽",
         price_old: "4 900 ₽",
         timer_hours: 24,
-        video_url: "",
+        video_url: "https://kinescope.io/embed/8NC3MCm5W1yxdn7wkbB2D6",
         video_poster: "",
-        cta_text: "Забрать воркшоп за 1 500 ₽",
+        cta_text: "Забрать воркшоп за 1 990 ₽",
         payment_url: "https://dydya-roma.ru/neiroduo",
         personal_label: "Нужно индивидуальное внедрение агента под ключ?",
         personal_cta_text: "Связаться с Романом →",
@@ -442,7 +442,7 @@
         if (w.video_url.match(/\.(mp4|webm)(\?|$)/i)) {
           vbox.innerHTML = `<video controls playsinline preload="metadata" ${w.video_poster ? `poster="${w.video_poster}"` : ""} src="${w.video_url}"></video>`;
         } else {
-          vbox.innerHTML = `<iframe src="${w.video_url}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+          vbox.innerHTML = `<iframe src="${w.video_url}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media; gyroscope; accelerometer; clipboard-write; screen-wake-lock;" frameborder="0" allowfullscreen></iframe>`;
         }
       }
 
