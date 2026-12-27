@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>ИИ-мультики на миллионы просмотров — Дядя Рома</title>
+  <style>
+@font-face {
+  font-family: 'InterLocal';
+  src: url('file:///Volumes/%D0%91%D1%8B%D1%87%D1%8C%D1%8F/%D0%9C%D0%BE%D0%BD%D1%82%D0%B0%D0%B6%20GPT/%D0%A8%D1%80%D0%B8%D1%84%D1%82%D1%8B/Inter-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'InterLocal';
+  src: url('file:///Volumes/%D0%91%D1%8B%D1%87%D1%8C%D1%8F/%D0%9C%D0%BE%D0%BD%D1%82%D0%B0%D0%B6%20GPT/%D0%A8%D1%80%D0%B8%D1%84%D1%82%D1%8B/Inter-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'InterLocal';
+  src: url('file:///Volumes/%D0%91%D1%8B%D1%87%D1%8C%D1%8F/%D0%9C%D0%BE%D0%BD%D1%82%D0%B0%D0%B6%20GPT/%D0%A8%D1%80%D0%B8%D1%84%D1%82%D1%8B/Inter-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'InterLocal';
+  src: url('file:///Volumes/%D0%91%D1%8B%D1%87%D1%8C%D1%8F/%D0%9C%D0%BE%D0%BD%D1%82%D0%B0%D0%B6%20GPT/%D0%A8%D1%80%D0%B8%D1%84%D1%82%D1%8B/Inter-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'EditorialItalic';
+  src: url('file:///Volumes/%D0%91%D1%8B%D1%87%D1%8C%D1%8F/%D0%9C%D0%BE%D0%BD%D1%82%D0%B0%D0%B6%20GPT/%D0%9F%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D1%8B/%D0%9A%D0%BE%D0%BD%D0%B2%D0%B5%D1%80%D1%82%D0%B5%D1%80/edit_3m_v4/hf_v4/assets/italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'MonoLocal';
+  src: url('file:///Volumes/%D0%91%D1%8B%D1%87%D1%8C%D1%8F/%D0%9C%D0%BE%D0%BD%D1%82%D0%B0%D0%B6%20GPT/%D0%A8%D1%80%D0%B8%D1%84%D1%82%D1%8B/GoogleFonts/clean-minimal/IBMPlexMono-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+:root {
+  --bg: #080808;
+  --card: #131110;
+  --card-2: #191513;
+  --accent: #ff683d;
+  --peach: #ff9e69;
+  --ink: #f9f5ed;
+  --muted: #b4aca6;
+  --dim: #7c746e;
+  --line: #2d2622;
+  --line-warm: #47352c;
+  --cream: #fff6eb;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'InterLocal', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 10.2pt;
+  line-height: 1.46;
+}
+
+.page {
+  width: 210mm;
+  height: 297mm;
+  padding: 13mm 14mm 12mm;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+.page:last-child {
+  page-break-after: auto;
+}
+.page.hero-page {
+  background:
+    radial-gradient(ellipse 95% 36% at 50% -4%, rgba(255, 104, 61, 0.25) 0%, rgba(120, 30, 14, 0.16) 42%, transparent 74%),
+    var(--bg);
+}
+
+/* Header meta bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 11px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 104, 61, 0.13);
+  border: 1px solid rgba(255, 104, 61, 0.36);
+  color: var(--peach);
+  font-family: 'MonoLocal', monospace;
+  font-size: 7.8pt;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+.spark {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+.brand-mark {
+  font-family: 'MonoLocal', monospace;
+  font-size: 7.8pt;
+  color: var(--dim);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Hero title */
+h1 {
+  font-weight: 700;
+  font-size: 27pt;
+  line-height: 1.03;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+h1 em, h2 em {
+  font-family: 'EditorialItalic', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--peach);
+  letter-spacing: -0.02em;
+  font-size: 1.12em;
+  padding-right: 2px;
+}
+.lead {
+  font-size: 10pt;
+  color: var(--muted);
+  line-height: 1.48;
+  margin-bottom: 12px;
+  max-width: 96%;
+}
+.lead code, .step-desc code, .note code, .check-text code {
+  font-family: 'MonoLocal', monospace;
+  font-size: 8.8pt;
+  color: var(--peach);
+  background: rgba(255, 104, 61, 0.12);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+/* Roadmap pills */
+.roadmap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 9px 0 12px;
+  margin-bottom: 12px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.rm-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 8.3pt;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 3px 8px 3px 4px;
+  border-radius: 99px;
+}
+.rm-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #190a04;
+  font-family: 'MonoLocal', monospace;
+  font-size: 7.4pt;
+  font-weight: 700;
+}
+.rm-num.dark {
+  background: #2b2420;
+  color: var(--ink);
+}
+
+/* Section title */
+h2 {
+  font-weight: 700;
+  font-size: 15pt;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.sub {
+  font-size: 9pt;
+  color: var(--dim);
+  margin-bottom: 10px;
+}
+
+/* Checklist items */
+.checklist {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 9.4pt;
+  color: #d7cfc9;
+  line-height: 1.42;
+}
+.box {
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  margin-top: 2px;
+  border-radius: 4px;
+  border: 1.4px solid #59463c;
+  background: #171311;
+}
+.checklist li strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Two-column callouts */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+.callout {
+  border-radius: 14px;
+  padding: 12px 13px;
+  border: 1px solid var(--line-warm);
+  background: var(--card);
+}
+.callout.warn {
+  background: linear-gradient(155deg, rgba(255, 104, 61, 0.14) 0%, rgba(25, 18, 14, 0.96) 70%);
+  border-color: rgba(255, 104, 61, 0.42);
+}
+.callout.safe {
+  background: linear-gradient(155deg, rgba(255, 246, 235, 0.06) 0%, rgba(19, 17, 16, 0.98) 70%);
+  border-color: var(--line-warm);
+}
+.callout-tag {
+  font-family: 'MonoLocal', monospace;
+  font-size: 7.4pt;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 5px;
+}
+.callout.safe .callout-tag {
+  color: var(--peach);
+}
+.callout-title {
+  font-size: 11.5pt;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  margin-bottom: 5px;
+}
+.callout p, .callout li {
+  font-size: 8.8pt;
+  color: #cfc6c0;
+  line-height: 1.44;
+}
+.callout ol, .callout ul {
+  padding-left: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Step cards */
+.step-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.step-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.step-num {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #1a0b04;
+  font-family: 'MonoLocal', monospace;
+  font-size: 10pt;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+.step-num.inf {
+  background: var(--cream);
+  color: #160e0b;
+  font-size: 12pt;
+}
+.step-title {
+  font-size: 12pt;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+.step-desc {
+  font-size: 8.9pt;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* Prompt box */
+.prompt-box {
+  background: #1a1512;
+  border: 1px solid var(--line-warm);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 9px 11px;
+  margin: 7px 0;
+}
+.prompt-label {
+  font-family: 'MonoLocal', monospace;
+  font-size: 7.2pt;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--peach);
+  margin-bottom: 4px;
+}
+.prompt-text {
+  font-size: 9pt;
+  color: var(--ink);
+  line-height: 1.44;
+  white-space: pre-wrap;
+}
+.prompt-text.mono {
+  font-family: 'MonoLocal', monospace;
+  font-size: 8.3pt;
+  line-height: 1.48;
+  color: #f4e8de;
+}
+.var {
+  color: var(--peach);
+  font-weight: 600;
+}
+
+.note {
+  font-size: 8.7pt;
+  color: var(--muted);
+  line-height: 1.42;
+  margin: 5px 0 7px;
+}
+.note strong {
+  color: var(--ink);
+}
+
+.mini-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid #241f1c;
+}
+.mini-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 8.8pt;
+  color: #cfc7c1;
+}
+
+/* Tip box inside card */
+.tip-box {
+  background: #100e0d;
+  border: 1px dashed var(--line-warm);
+  border-radius: 10px;
+  padding: 8px 11px;
+  margin-top: 7px;
+  font-size: 8.6pt;
+  color: var(--muted);
+  line-height: 1.42;
+}
+.tip-box strong {
+  color: var(--ink);
+}
+
+/* Table */
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 7px 0;
+  font-size: 8.6pt;
+}
+.tbl th {
+  text-align: left;
+  font-family: 'MonoLocal', monospace;
+  font-size: 7.3pt;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--peach);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line-warm);
+}
+.tbl td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #211c19;
+  color: #d8d0ca;
+  vertical-align: top;
+}
+.tbl td strong {
+  color: var(--ink);
+}
+
+/* CTA Banner */
+.cta-banner {
+  margin-top: auto;
+  border-radius: 18px;
+  padding: 15px 17px;
+  background:
+    radial-gradient(ellipse 85% 90% at 12% 110%, rgba(255, 130, 50, 0.34) 0%, rgba(243, 65, 12, 0.22) 45%, rgba(25, 16, 12, 0.95) 85%),
+    #16100d;
+  border: 1px solid rgba(255, 104, 61, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.cta-copy h3 {
+  font-size: 13pt;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.cta-copy p {
+  font-size: 8.8pt;
+  color: #e4d8cf;
+  line-height: 1.42;
+}
+.cta-btn {
+  display: inline-block;
+  white-space: nowrap;
+  background: var(--cream);
+  color: #160e0b;
+  font-weight: 700;
+  font-size: 9.2pt;
+  text-decoration: none;
+  padding: 10px 16px;
+  border-radius: 99px;
+  letter-spacing: -0.015em;
+}
+
+/* Page footer */
+.footer {
+  margin-top: 9px;
+  padding-top: 7px;
+  border-top: 1px solid #211c19;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'MonoLocal', monospace;
+  font-size: 7.4pt;
+  color: var(--dim);
+}
+.footer a {
+  color: var(--peach);
+  text-decoration: none;
+}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<section class="page hero-page">
+  <div class="topbar">
+    <div class="badge"><span class="spark"></span> Промпты и схема · Дядя Рома</div>
+    <div class="brand-mark">dydya-roma.ru · @kaifasquad</div>
+  </div>
+
+  <h1>ИИ-мультики на <em>миллионы</em><br/>просмотров за 15–30 ₽</h1>
+  <p class="lead">
+    Пошаговая инструкция и рабочие промпты из ролика: как собрать короткую серию за один вечер почти бесплатно — от идеи и озвучки до готового видео с субтитрами.
+  </p>
+
+  <div class="roadmap">
+    <span class="rm-item"><span class="rm-num dark">0</span> 4 правила хита</span>
+    <span class="rm-item"><span class="rm-num">1</span> План серии</span>
+    <span class="rm-item"><span class="rm-num">2</span> Текст + эмоции</span>
+    <span class="rm-item"><span class="rm-num">3</span> Озвучка SYNTX</span>
+    <span class="rm-item"><span class="rm-num">4</span> Визуал (2 пути)</span>
+    <span class="rm-item"><span class="rm-num">5</span> Правка и деньги</span>
+  </div>
+
+  <h2>Почему такие мультики залетают?</h2>
+  <p class="sub">Четыре критерия, которые отличают канал-миллионник от случайных роликов</p>
+
+  <div class="grid-2" style="margin-bottom: 11px;">
+    <div class="callout safe">
+      <div class="callout-tag">1 + 2 · Узнаваемость и смысл</div>
+      <ul>
+        <li><strong>Постоянный герой:</strong> один и тот же персонаж переходит из серии в серию, зритель его сразу узнаёт в ленте.</li>
+        <li><strong>Простая история:</strong> понятна любому за 3 секунды — без заумных терминов и долгих вступлений.</li>
+      </ul>
+    </div>
+    <div class="callout warn">
+      <div class="callout-tag">3 + 4 · Подача и серийность</div>
+      <ul>
+        <li><strong>Спокойный голос рассказчика:</strong> нейтральный, документальный, без наигранного «рекламного» крика.</li>
+        <li><strong>Лёгкая графика:</strong> простые линии (как в «Симпсонах» или «Южном Парке»), которые легко штамповать сериями.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Собери минималистичный план серии</div>
+        <div class="step-desc">Сначала не пишем полный текст — фиксируем структуру, героя и поворот в конце.</div>
+      </div>
+    </div>
+    <div class="prompt-box">
+      <div class="prompt-label">Промпт 1 · План мультика (Claude / ChatGPT / Gemini)</div>
+      <div class="prompt-text">Придумай минималистичный пошаговый план короткого мультика для Shorts/Reels.
+— Тема: <span class="var">{например: как выжить в лесу зимой / история одного изобретения}</span>
+— Длина: <span class="var">{35–45 секунд}</span>
+— Главный герой: <span class="var">{опиши героя или прикрепи картинку-референс}</span>
+— Мораль / интрига в финале: <span class="var">{какой неожиданный вывод зритель вынесет}</span>
+Не пиши пока полный текст диктора — разбей историю на 6–8 коротких сцен (по 4–5 сек каждая).</div>
+    </div>
+  </div>
+
+  <div class="step-card" style="margin-bottom: 0;">
+    <div class="step-head">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Напиши текст диктора под ElevenLabs Turbo</div>
+        <div class="step-desc">Обязательно указывай название нейросети озвучки — так агент сам расставит паузы и теги эмоций.</div>
+      </div>
+    </div>
+    <div class="prompt-box" style="margin-bottom: 0;">
+      <div class="prompt-label">Промпт 2 · Сценарий озвучки</div>
+      <div class="prompt-text">По этому плану напиши готовый текст для озвучки в ElevenLabs Turbo.
+Стиль: спокойный документальный рассказчик, короткие живые фразы без канцелярита.
+Длина: ровно на <span class="var">{35–40 секунд}</span> спокойной речи (~75–90 слов).
+Проставь в квадратных скобках нужные эмоции и паузы для диктора.</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Дядя Рома · Промпты и инструкция по ИИ-мультикам</span>
+    <span>Стр. 1 / 3</span>
+  </div>
+</section>
+
+<!-- PAGE 2 -->
+<section class="page">
+  <div class="topbar">
+    <div class="badge"><span class="spark"></span> Шаги 3–4 · Озвучка и два способа визуализации</div>
+    <div class="brand-mark">@Mr_Romakaifa_Bot</div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Озвучь текст в SYNTX (ElevenLabs)</div>
+        <div class="step-desc">Быстрее и дешевле всего делать озвучку внутри платформы SYNTX — там же лежат все генераторы картинок.</div>
+      </div>
+    </div>
+    <ul class="checklist" style="margin-bottom: 6px;">
+      <li><span class="box"></span><div>Открой вкладку <strong>Audio → ElevenLabs → Text-to-Speech</strong> (режим «Диалог» не нужен).</div></li>
+      <li><span class="box"></span><div>Параметры стабильности и выразительности оставь около <strong>0.5</strong> — это золотая середина для естественной речи.</div></li>
+      <li><span class="box"></span><div>Выбери спокойный голос рассказчика (в моём ролике это был голос уровня <strong>«Александр · документалка»</strong>), прослушай 2–3 варианта и скачай готовый <code>voice.mp3</code>.</div></li>
+    </ul>
+    <p class="note" style="margin-bottom: 0;"><strong>Стоимость:</strong> ~30 секунд озвучки обходятся примерно в <strong>5 токенов (~10–15 ₽)</strong>.</p>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Собери визуал под готовую озвучку (2 пути)</div>
+        <div class="step-desc">Закинь скачанный <code>voice.mp3</code> в папку к ИИ-агенту (Claude / Antigravity / Codex) и выбери формат картинки.</div>
+      </div>
+    </div>
+    <div class="prompt-box">
+      <div class="prompt-label">Путь А · Мультик полностью кодом (0 ₽ на генерацию картинок)</div>
+      <div class="prompt-text">Вот готовая озвучка voice.mp3. Расшифруй её по таймкодам, разбей на сцены по смыслу и нарисуй под неё минималистичный 2D-мультик кодом (SVG/HTML/Remotion, 1080×1920, 30 fps).
+Сохраняй единого персонажа во всех сценах, добавь плавные движения камеры и синхронизируй смену сцен точно со словами диктора.</div>
+    </div>
+    <div class="prompt-box">
+      <div class="prompt-label">Путь Б · 8–10 картинок (Nano Banana / GPT Image) + динамичная сборка</div>
+      <div class="prompt-text">Расшифруй voice.mp3 по таймкодам и разбей на 8–10 коротких эпизодов. Для каждого эпизода напиши промпт в одном стиле (плоская 2D-иллюстрация, один и тот же персонаж, единая цветовая палитра).
+После того как картинки будут в папке frames/, собери вертикальный ролик 1080×1920: плавный zoom-in / zoom-out на каждом кадре, мягкие склейки и чистые субтитры под голос.</div>
+    </div>
+    <div class="mini-checks">
+      <div class="mini-check"><span class="box"></span><span>Готов первый черновой мультик <code>cartoon_v1.mp4</code> — переходим к быстрой полировке под смартфон.</span></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Дядя Рома · Промпты и инструкция по ИИ-мультикам</span>
+    <span>Стр. 2 / 3</span>
+  </div>
+</section>
+
+<!-- PAGE 3 -->
+<section class="page">
+  <div class="topbar">
+    <div class="badge"><span class="spark"></span> Шаг 5 · Полировка, честная экономика и монетизация</div>
+    <div class="brand-mark">@Mr_Romakaifa_Bot</div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">Исправь субтитры и стиль под экран телефона</div>
+        <div class="step-desc">Самая частая проблема первой версии — слишком широкие субтитры, которые залезают под кнопки YouTube Shorts / Reels.</div>
+      </div>
+    </div>
+    <div class="prompt-box">
+      <div class="prompt-label">Промпт 5 · Финальная доводка (проверено на моём ролике)</div>
+      <div class="prompt-text">Сделай субтитры компактнее: максимум 2–3 слова в строке, безопасные отступы от правого и нижнего краёв (не ниже 22% от низа кадра), чтобы не перекрывались интерфейсом Shorts/Reels. Убери лишние плашки за текстом, оставь чистую мягкую тень. Покажи 3 кадра перед финальным рендером.</div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-title" style="margin-bottom: 6px;">Честная экономика 1 серии (30–40 секунд)</div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width: 34%;">Статья расходов</th>
+          <th style="width: 24%;">Наш способ</th>
+          <th style="width: 42%;">Для сравнения (видео-нейросети)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Озвучка (ElevenLabs)</strong></td>
+          <td>~10–15 ₽</td>
+          <td>~10–15 ₽</td>
+        </tr>
+        <tr>
+          <td><strong>Визуал (код / 10 картинок)</strong></td>
+          <td>0–10 ₽</td>
+          <td>500–600 ₽ (Seedance / Kling в минималке)</td>
+        </tr>
+        <tr>
+          <td><strong>Сборка и субтитры агентом</strong></td>
+          <td>~1–2 ₽ (из тарифа)</td>
+          <td>Отдельно монтаж руками или фрилансер</td>
+        </tr>
+        <tr>
+          <td><strong>Итого за 1 мультик</strong></td>
+          <td><strong>15–30 ₽</strong></td>
+          <td><strong>500–600+ ₽</strong> (в 20 раз дороже)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="step-card" style="padding: 10px 14px;">
+    <div class="step-title" style="margin-bottom: 5px;">3 способа монетизации (главное — регулярность)</div>
+    <ul class="checklist" style="margin-bottom: 0; gap: 5px;">
+      <li><span class="box"></span><div><strong>Монетизация YouTube (Shorts + длинные):</strong> основной доход большинства таких каналов при системной выкладке.</div></li>
+      <li><span class="box"></span><div><strong>Прямая реклама и интеграции:</strong> бренды и каналы покупают упоминания внутри вирусных серий.</div></li>
+      <li><span class="box"></span><div><strong>Продажа своих продуктов и товаров:</strong> от цифровых гайдов до товаров на маркетплейсах — был бы стабильный трафик.</div></li>
+    </ul>
+  </div>
+
+  <div class="cta-banner">
+    <div class="cta-copy">
+      <h3>Хочешь поставить производство роликов на конвейер?</h3>
+      <p>В закрытом уроке показал, как собрать личного ИИ-агента, который сам пишет сценарии, монтирует видео и упаковывает контент под 4 соцсети.</p>
+    </div>
+    <a class="cta-btn" href="https://t.me/Mr_Romakaifa_Bot?start=urok__pdf_multiki">Смотреть урок →</a>
+  </div>
+
+  <div class="footer">
+    <span>Собрал Дядя Рома · <a href="https://t.me/kaifasquad">@kaifasquad</a></span>
+    <span>Стр. 3 / 3</span>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Установка Remotion и HyperFrames — Дядя Рома</title>
+  <style>
+@font-face {
+  font-family: 'InterLocal';
+  src: url('file:///Volumes/%D0%91%D1%8B%D1%87%D1%8C%D1%8F/%D0%9C%D0%BE%D0%BD%D1%82%D0%B0%D0%B6%20GPT/%D0%A8%D1%80%D0%B8%D1%84%D1%82%D1%8B/Inter-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'InterLocal';
+  src: url('file:///Volumes/%D0%91%D1%8B%D1%87%D1%8C%D1%8F/%D0%9C%D0%BE%D0%BD%D1%82%D0%B0%D0%B6%20GPT/%D0%A8%D1%80%D0%B8%D1%84%D1%82%D1%8B/Inter-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'InterLocal';
+  src: url('file:///Volumes/%D0%91%D1%8B%D1%87%D1%8C%D1%8F/%D0%9C%D0%BE%D0%BD%D1%82%D0%B0%D0%B6%20GPT/%D0%A8%D1%80%D0%B8%D1%84%D1%82%D1%8B/Inter-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'InterLocal';
+  src: url('file:///Volumes/%D0%91%D1%8B%D1%87%D1%8C%D1%8F/%D0%9C%D0%BE%D0%BD%D1%82%D0%B0%D0%B6%20GPT/%D0%A8%D1%80%D0%B8%D1%84%D1%82%D1%8B/Inter-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'EditorialItalic';
+  src: url('file:///Volumes/%D0%91%D1%8B%D1%87%D1%8C%D1%8F/%D0%9C%D0%BE%D0%BD%D1%82%D0%B0%D0%B6%20GPT/%D0%9F%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D1%8B/%D0%9A%D0%BE%D0%BD%D0%B2%D0%B5%D1%80%D1%82%D0%B5%D1%80/edit_3m_v4/hf_v4/assets/italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+}
+@font-face {
+  font-family: 'MonoLocal';
+  src: url('file:///Volumes/%D0%91%D1%8B%D1%87%D1%8C%D1%8F/%D0%9C%D0%BE%D0%BD%D1%82%D0%B0%D0%B6%20GPT/%D0%A8%D1%80%D0%B8%D1%84%D1%82%D1%8B/GoogleFonts/clean-minimal/IBMPlexMono-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+:root {
+  --bg: #080808;
+  --card: #131110;
+  --card-2: #191513;
+  --accent: #ff683d;
+  --peach: #ff9e69;
+  --ink: #f9f5ed;
+  --muted: #b4aca6;
+  --dim: #7c746e;
+  --line: #2d2622;
+  --line-warm: #47352c;
+  --cream: #fff6eb;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'InterLocal', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 10.2pt;
+  line-height: 1.46;
+}
+
+.page {
+  width: 210mm;
+  height: 297mm;
+  padding: 13mm 14mm 12mm;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+.page:last-child {
+  page-break-after: auto;
+}
+.page.hero-page {
+  background:
+    radial-gradient(ellipse 95% 36% at 50% -4%, rgba(255, 104, 61, 0.25) 0%, rgba(120, 30, 14, 0.16) 42%, transparent 74%),
+    var(--bg);
+}
+
+/* Header meta bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 11px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 104, 61, 0.13);
+  border: 1px solid rgba(255, 104, 61, 0.36);
+  color: var(--peach);
+  font-family: 'MonoLocal', monospace;
+  font-size: 7.8pt;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+.spark {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+.brand-mark {
+  font-family: 'MonoLocal', monospace;
+  font-size: 7.8pt;
+  color: var(--dim);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Hero title */
+h1 {
+  font-weight: 700;
+  font-size: 27pt;
+  line-height: 1.03;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+h1 em, h2 em {
+  font-family: 'EditorialItalic', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--peach);
+  letter-spacing: -0.02em;
+  font-size: 1.12em;
+  padding-right: 2px;
+}
+.lead {
+  font-size: 10pt;
+  color: var(--muted);
+  line-height: 1.48;
+  margin-bottom: 12px;
+  max-width: 96%;
+}
+.lead code, .step-desc code, .note code, .check-text code {
+  font-family: 'MonoLocal', monospace;
+  font-size: 8.8pt;
+  color: var(--peach);
+  background: rgba(255, 104, 61, 0.12);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+/* Roadmap pills */
+.roadmap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 9px 0 12px;
+  margin-bottom: 12px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.rm-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 8.3pt;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 3px 8px 3px 4px;
+  border-radius: 99px;
+}
+.rm-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #190a04;
+  font-family: 'MonoLocal', monospace;
+  font-size: 7.4pt;
+  font-weight: 700;
+}
+.rm-num.dark {
+  background: #2b2420;
+  color: var(--ink);
+}
+
+/* Section title */
+h2 {
+  font-weight: 700;
+  font-size: 15pt;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.sub {
+  font-size: 9pt;
+  color: var(--dim);
+  margin-bottom: 10px;
+}
+
+/* Checklist items */
+.checklist {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 9.4pt;
+  color: #d7cfc9;
+  line-height: 1.42;
+}
+.box {
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  margin-top: 2px;
+  border-radius: 4px;
+  border: 1.4px solid #59463c;
+  background: #171311;
+}
+.checklist li strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Two-column callouts */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+.callout {
+  border-radius: 14px;
+  padding: 12px 13px;
+  border: 1px solid var(--line-warm);
+  background: var(--card);
+}
+.callout.warn {
+  background: linear-gradient(155deg, rgba(255, 104, 61, 0.14) 0%, rgba(25, 18, 14, 0.96) 70%);
+  border-color: rgba(255, 104, 61, 0.42);
+}
+.callout.safe {
+  background: linear-gradient(155deg, rgba(255, 246, 235, 0.06) 0%, rgba(19, 17, 16, 0.98) 70%);
+  border-color: var(--line-warm);
+}
+.callout-tag {
+  font-family: 'MonoLocal', monospace;
+  font-size: 7.4pt;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 5px;
+}
+.callout.safe .callout-tag {
+  color: var(--peach);
+}
+.callout-title {
+  font-size: 11.5pt;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  margin-bottom: 5px;
+}
+.callout p, .callout li {
+  font-size: 8.8pt;
+  color: #cfc6c0;
+  line-height: 1.44;
+}
+.callout ol, .callout ul {
+  padding-left: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Step cards */
+.step-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.step-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.step-num {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #1a0b04;
+  font-family: 'MonoLocal', monospace;
+  font-size: 10pt;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+.step-num.inf {
+  background: var(--cream);
+  color: #160e0b;
+  font-size: 12pt;
+}
+.step-title {
+  font-size: 12pt;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+.step-desc {
+  font-size: 8.9pt;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* Prompt box */
+.prompt-box {
+  background: #1a1512;
+  border: 1px solid var(--line-warm);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 9px 11px;
+  margin: 7px 0;
+}
+.prompt-label {
+  font-family: 'MonoLocal', monospace;
+  font-size: 7.2pt;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--peach);
+  margin-bottom: 4px;
+}
+.prompt-text {
+  font-size: 9pt;
+  color: var(--ink);
+  line-height: 1.44;
+  white-space: pre-wrap;
+}
+.prompt-text.mono {
+  font-family: 'MonoLocal', monospace;
+  font-size: 8.3pt;
+  line-height: 1.48;
+  color: #f4e8de;
+}
+.var {
+  color: var(--peach);
+  font-weight: 600;
+}
+
+.note {
+  font-size: 8.7pt;
+  color: var(--muted);
+  line-height: 1.42;
+  margin: 5px 0 7px;
+}
+.note strong {
+  color: var(--ink);
+}
+
+.mini-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid #241f1c;
+}
+.mini-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 8.8pt;
+  color: #cfc7c1;
+}
+
+/* Tip box inside card */
+.tip-box {
+  background: #100e0d;
+  border: 1px dashed var(--line-warm);
+  border-radius: 10px;
+  padding: 8px 11px;
+  margin-top: 7px;
+  font-size: 8.6pt;
+  color: var(--muted);
+  line-height: 1.42;
+}
+.tip-box strong {
+  color: var(--ink);
+}
+
+/* Table */
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 7px 0;
+  font-size: 8.6pt;
+}
+.tbl th {
+  text-align: left;
+  font-family: 'MonoLocal', monospace;
+  font-size: 7.3pt;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--peach);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line-warm);
+}
+.tbl td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #211c19;
+  color: #d8d0ca;
+  vertical-align: top;
+}
+.tbl td strong {
+  color: var(--ink);
+}
+
+/* CTA Banner */
+.cta-banner {
+  margin-top: auto;
+  border-radius: 18px;
+  padding: 15px 17px;
+  background:
+    radial-gradient(ellipse 85% 90% at 12% 110%, rgba(255, 130, 50, 0.34) 0%, rgba(243, 65, 12, 0.22) 45%, rgba(25, 16, 12, 0.95) 85%),
+    #16100d;
+  border: 1px solid rgba(255, 104, 61, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.cta-copy h3 {
+  font-size: 13pt;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.cta-copy p {
+  font-size: 8.8pt;
+  color: #e4d8cf;
+  line-height: 1.42;
+}
+.cta-btn {
+  display: inline-block;
+  white-space: nowrap;
+  background: var(--cream);
+  color: #160e0b;
+  font-weight: 700;
+  font-size: 9.2pt;
+  text-decoration: none;
+  padding: 10px 16px;
+  border-radius: 99px;
+  letter-spacing: -0.015em;
+}
+
+/* Page footer */
+.footer {
+  margin-top: 9px;
+  padding-top: 7px;
+  border-top: 1px solid #211c19;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: 'MonoLocal', monospace;
+  font-size: 7.4pt;
+  color: var(--dim);
+}
+.footer a {
+  color: var(--peach);
+  text-decoration: none;
+}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<section class="page hero-page">
+  <div class="topbar">
+    <div class="badge"><span class="spark"></span> Технический гайд · Дядя Рома</div>
+    <div class="brand-mark">dydya-roma.ru · @kaifasquad</div>
+  </div>
+
+  <h1>Установка <em>Remotion</em><br/>и <em>HyperFrames</em></h1>
+  <p class="lead">
+    Два главных движка, благодаря которым ИИ-агент рисует моушен-графику, 3D-вставки и чистые субтитры кодом — без After Effects. Ставится за <strong>10 минут</strong>, писать код руками не придётся.
+  </p>
+
+  <div class="roadmap">
+    <span class="rm-item"><span class="rm-num dark">0</span> База (Node + FFmpeg)</span>
+    <span class="rm-item"><span class="rm-num">1</span> Remotion</span>
+    <span class="rm-item"><span class="rm-num">2</span> HyperFrames</span>
+    <span class="rm-item"><span class="rm-num">3</span> Прописать в AGENTS.md</span>
+    <span class="rm-item"><span class="rm-num dark">✓</span> Первый тест</span>
+  </div>
+
+  <h2>Зачем нужны оба инструмента?</h2>
+  <p class="sub">Их не нужно выбирать «или-или» — в связке они закрывают 100% графики в ролике</p>
+
+  <div class="grid-2" style="margin-bottom: 12px;">
+    <div class="callout safe">
+      <div class="callout-tag">Движок 01 · Поверх камеры</div>
+      <div class="callout-title">Remotion (React → видео)</div>
+      <p>Идеален для <strong>прозрачных слоёв (ProRes 4444 RGBA)</strong> поверх говорящей головы: кинетические субтитры, боковые плашки, счётчики, титры, всплывающие подсказки.</p>
+    </div>
+    <div class="callout warn">
+      <div class="callout-tag">Движок 02 · Полноэкранные сцены</div>
+      <div class="callout-title">HyperFrames (HTML/CSS/GSAP → видео)</div>
+      <p>Идеален для <strong>полноэкранной графики и 3D-вставок</strong>: газетные вырезки с маркером, 3D-скроллы сайтов и каналов, схемы, диаграммы, карточки офферов и презентации.</p>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num" style="background: #2b2420; color: var(--ink);">0</div>
+      <div>
+        <div class="step-title">Установи базу: Node.js, pnpm и FFmpeg</div>
+        <div class="step-desc">Самый простой способ — вообще не гуглить установщики, а отправить этот запрос своему ИИ-агенту в рабочей папке.</div>
+      </div>
+    </div>
+    <div class="prompt-box">
+      <div class="prompt-label">Запрос 0 · Проверка и установка базы через агента</div>
+      <div class="prompt-text">Проверь, установлены ли у меня на компьютере Node.js (версия 20+), pnpm и FFmpeg.
+Если чего-то не хватает — установи сам (на Mac через Homebrew, на Windows через winget) и покажи версии всех трёх инструментов.</div>
+    </div>
+    <p class="note"><strong>Если ставишь руками на Mac:</strong> открой Терминал и выполни <code>brew install node ffmpeg && npm i -g pnpm</code>. На Windows скачай Node.js LTS с <code>nodejs.org</code> и выполни <code>winget install Gyan.FFmpeg</code>.</p>
+    <div class="mini-checks">
+      <div class="mini-check"><span class="box"></span><span>Команды <code>node -v</code>, <code>pnpm -v</code> и <code>ffmpeg -version</code> отвечают без ошибок.</span></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Дядя Рома · Гайд по установке Remotion и HyperFrames</span>
+    <span>Стр. 1 / 3</span>
+  </div>
+</section>
+
+<!-- PAGE 2 -->
+<section class="page">
+  <div class="topbar">
+    <div class="badge"><span class="spark"></span> Шаги 1–2 · Установка движков и тестовый рендер</div>
+    <div class="brand-mark">@Mr_Romakaifa_Bot</div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Установи Remotion в папку <code>remotion/</code></div>
+        <div class="step-desc">Держи Remotion в отдельной подпапке внутри своей рабочей папки — так его зависимости не будут мешать проектам.</div>
+      </div>
+    </div>
+    <div class="prompt-box">
+      <div class="prompt-label">Команды (или просто отдай агенту)</div>
+      <div class="prompt-text mono">mkdir -p remotion && cd remotion
+pnpm init
+pnpm add remotion @remotion/cli @remotion/renderer react react-dom
+pnpm add -D typescript @types/react</div>
+    </div>
+    <div class="prompt-box">
+      <div class="prompt-label">Тест · Проверка, что Remotion реально рендерит прозрачный слой</div>
+      <div class="prompt-text">В папке remotion/ создай тестовую композицию TestBadge (1920×1080, 30 fps, 3 секунды) с прозрачным фоном: плавное появление оранжевой плашки «ТЕСТ ГОТОВ» в правом верхнем углу. Отрендери её в ProRes 4444 (.mov с альфа-каналом) и покажи кадр на 1.5 сек.</div>
+    </div>
+    <div class="mini-checks">
+      <div class="mini-check"><span class="box"></span><span>Файл <code>TestBadge.mov</code> отрендерился, на кадре видна чёткая плашка без чёрного фона.</span></div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Установи HyperFrames в папку <code>hyperframes/</code></div>
+        <div class="step-desc">HyperFrames рендерит любые HTML/CSS/SVG/GSAP-сцены в идеальное видео с настоящей 3D-перспективой и точным таймингом.</div>
+      </div>
+    </div>
+    <div class="prompt-box">
+      <div class="prompt-label">Команды (или просто отдай агенту)</div>
+      <div class="prompt-text mono">mkdir -p hyperframes && cd hyperframes
+pnpm init
+pnpm add hyperframes gsap
+npx hyperframes --version</div>
+    </div>
+    <div class="prompt-box">
+      <div class="prompt-label">Тест · Проверка, что HyperFrames рендерит сцену в MP4</div>
+      <div class="prompt-text">В папке hyperframes/ создай тестовую HTML-сцену (1920×1080, 30 fps, 3 секунды): тёмный фон #080808, карточка в центре, которая вылетает снизу с анимацией GSAP и текстом «HYPERFRAMES РАБОТАЕТ». Отрендери в MP4, проверь через ffprobe и покажи 2 кадра.</div>
+    </div>
+    <div class="mini-checks">
+      <div class="mini-check"><span class="box"></span><span>Тестовый MP4 собрался за несколько секунд, анимация плавная, шрифт и цвета читаются.</span></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Дядя Рома · Гайд по установке Remotion и HyperFrames</span>
+    <span>Стр. 2 / 3</span>
+  </div>
+</section>
+
+<!-- PAGE 3 -->
+<section class="page">
+  <div class="topbar">
+    <div class="badge"><span class="spark"></span> Шаг 3 · Закрепляем в памяти и убираем типовые ошибки</div>
+    <div class="brand-mark">@Mr_Romakaifa_Bot</div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-head">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Пропиши оба движка в <code>AGENTS.md</code></div>
+        <div class="step-desc">Чтобы не объяснять агенту в каждом новом ролике, где лежат инструменты и какой движок под какую задачу брать.</div>
+      </div>
+    </div>
+    <div class="prompt-box">
+      <div class="prompt-label">Скопируй и добавь в конец файла AGENTS.md</div>
+      <div class="prompt-text">## Инструменты моушен-графики
+- Remotion установлен в папке remotion/ — используй для субтитров и прозрачных плашек поверх камеры (рендер ProRes 4444 RGBA).
+- HyperFrames установлен в папке hyperframes/ — используй для полноэкранных 3D-сцен, инфографики, карточек и вставок (рендер H.264 1080p 30 fps bt709).
+- Шрифты бери локально из папки fonts/ (не надейся на Google Fonts при рендере).
+- Перед финальной сборкой всегда показывай мне 3–5 стоп-кадров сцен для проверки вёрстки.</div>
+    </div>
+    <div class="mini-checks">
+      <div class="mini-check"><span class="box"></span><span>Блок добавлен в <code>AGENTS.md</code> — теперь агент сам выбирает нужный движок под задачу.</span></div>
+    </div>
+  </div>
+
+  <div class="step-card">
+    <div class="step-title" style="margin-bottom: 6px;">3 частые ошибки на старте (и как их решить за минуту)</div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th style="width: 34%;">Проблема</th>
+          <th style="width: 66%;">Быстрое решение</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Слетели кириллические шрифты</strong></td>
+          <td>Не грузи шрифты по ссылке из интернета — положи <code>.ttf</code> в папку проекта и подключи через <code>@font-face</code> локально.</td>
+        </tr>
+        <tr>
+          <td><strong>Цвета после рендера стали бледнее</strong></td>
+          <td>В команде FFmpeg всегда добавляй теги цветового профиля: <code>-pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Remotion / Chrome не запускается</strong></td>
+          <td>Один раз выполни <code>npx remotion browser ensure</code> (или попроси агента скачать встроенный headless-браузер).</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cta-banner">
+    <div class="cta-copy">
+      <h3>Хочешь получить готовую папку-шаблон со всеми настройками?</h3>
+      <p>На воркшопе «ИИ-Агент за 1 вечер» я шаг за шагом показываю, как связать память, нарезку, моушен-графику и упаковку в один конвейер без возни с кодом.</p>
+    </div>
+    <a class="cta-btn" href="https://t.me/Mr_Romakaifa_Bot?start=urok__pdf_remotion">Смотреть урок →</a>
+  </div>
+
+  <div class="footer">
+    <span>Собрал Дядя Рома · <a href="https://t.me/kaifasquad">@kaifasquad</a></span>
+    <span>Стр. 3 / 3</span>
+  </div>
+</section>
+
+</body>
+</html>

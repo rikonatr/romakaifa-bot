@@ -409,7 +409,7 @@
         video_url: "https://kinescope.io/embed/8NC3MCm5W1yxdn7wkbB2D6",
         video_poster: "",
         cta_text: "Забрать воркшоп за 1 990 ₽",
-        payment_url: "https://dydya-roma.ru/neiroduo",
+        payment_url: "https://dydyaroma.payform.ru/",
         personal_label: "Нужно индивидуальное внедрение агента под ключ?",
         personal_cta_text: "Связаться с Романом →",
         bullets: [
@@ -466,8 +466,20 @@
       const handleBuy = () => {
         track("buy_click");
         const pay = w.payment_url || DEFAULT_CFG.workshop.payment_url;
-        const sep = pay.includes("?") ? "&" : "?";
-        openExternal(`${pay}${sep}utm_source=tg_bot&utm_campaign=${encodeURIComponent(src)}`);
+        if (pay.includes("payform.ru")) {
+          const qs = new URLSearchParams({
+            do: "pay",
+            "products[0][name]": "Воркшоп ИИ-Агент",
+            "products[0][price]": "1990",
+            "products[0][quantity]": "1",
+            customer_extra: uid && uid !== "0" ? `tg_${uid}` : `src_${src}`,
+            sys: "tg_miniapp"
+          });
+          openExternal(`${pay}?${qs.toString()}`);
+        } else {
+          const sep = pay.includes("?") ? "&" : "?";
+          openExternal(`${pay}${sep}utm_source=tg_bot&utm_campaign=${encodeURIComponent(src)}`);
+        }
       };
       document.getElementById("buyBtn").onclick = handleBuy;
       document.getElementById("buyBtn2").onclick = handleBuy;

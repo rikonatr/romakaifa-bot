@@ -13,6 +13,8 @@ Features:
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import hmac
 import json
 import logging
 import os
@@ -55,6 +57,8 @@ log = logging.getLogger("dyadyaroma_bot")
 
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
 CHANNEL_ID_RAW = os.environ.get("CHANNEL_ID", "").strip()
+WORKSHOP_GROUP_ID_RAW = os.environ.get("WORKSHOP_GROUP_ID", "").strip()
+PRODAMUS_SECRET_KEY = os.environ.get("PRODAMUS_SECRET_KEY", "").strip()
 MINIAPP_URL = os.environ.get("MINIAPP_URL", "").strip()
 PORT = int(os.environ.get("PORT", "8080"))
 ADMIN_IDS = {
@@ -99,6 +103,16 @@ def init_db() -> None:
                 event TEXT,
                 magnet TEXT,
                 source TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS claimed_orders (
+                order_id TEXT PRIMARY KEY,
+                user_id INTEGER,
+                invite_link TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
             """
@@ -263,6 +277,21 @@ async def deliver_magnet_and_vsl(
         else:
             await bot.send_message(chat_id, magnet.get("caption", "Файл скоро будет добавлен!"))
 
+    for extra in magnet.get("extra_files", []):
+        if isinstance(extra, dict):
+            extra_rel = str(extra.get("file", "")).strip()
+            extra_caption = str(extra.get("caption", "")).strip()
+        else:
+            extra_rel = str(extra).strip()
+            extra_caption = ""
+        extra_path = BASE_DIR / extra_rel if extra_rel else None
+        if extra_path and extra_path.is_file():
+            await bot.send_document(
+                chat_id=chat_id,
+                document=FSInputFile(extra_path),
+                caption=extra_caption or None,
+            )
+
     if magnet.get("send_vsl") and cfg["vsl_teaser"].get("enabled"):
         delay = int(cfg["vsl_teaser"].get("delay_seconds", 3)) if pdf_rel else 0
         if delay > 0:
@@ -291,6 +320,65 @@ async def cmd_start(message: Message, command: CommandObject, bot: Bot) -> None:
     u = message.from_user
     if not u:
         return
+    raw_args = (command.args or "").strip()
+    if raw_args.startswith("paid_"):
+        parts = raw_args.split("_")
+        if len(parts) >= 3 and PRODAMUS_SECRET_KEY and WORKSHOP_GROUP_ID_RAW:
+            sig = parts[-1]
+            order_id = "_".join(parts[1:-1])
+            expected = hmac.new(
+                PRODAMUS_SECRET_KEY.encode("utf-8"),
+                f"paid:{order_id}".encode("utf-8"),
+                hashlib.sha256,
+            ).hexdigest()[:12]
+            if hmac.compare_digest(expected, sig):
+                with sqlite3.connect(DB_PATH) as conn:
+                    existing = conn.execute(
+                        "SELECT user_id, invite_link FROM claimed_orders WHERE order_id = ?",
+                        (order_id,),
+                    ).fetchone()
+                if existing:
+                    if existing[0] == u.id:
+                        await message.answer(
+                            f"Доступ по заказу <code>#{order_id}</code> уже выдан — вот твоя ссылка в закрытую группу:\n{existing[1]}"
+                        )
+                    else:
+                        await message.answer(
+                            "Ссылка по этому заказу уже была активирована другим аккаунтом. "
+                            "Если произошла ошибка — напиши Роману в личку: https://t.me/RomaKaifa"
+                        )
+                    return
+                try:
+                    chat_id: Any = (
+                        int(WORKSHOP_GROUP_ID_RAW)
+                        if WORKSHOP_GROUP_ID_RAW.lstrip("-").isdigit()
+                        else WORKSHOP_GROUP_ID_RAW
+                    )
+                    invite = await bot.create_chat_invite_link(
+                        chat_id=chat_id,
+                        member_limit=1,
+                        name=f"Order #{order_id}"[:32],
+                    )
+                    with sqlite3.connect(DB_PATH) as conn:
+                        conn.execute(
+                            "INSERT INTO claimed_orders (order_id, user_id, invite_link) VALUES (?, ?, ?)",
+                            (order_id, u.id, invite.invite_link),
+                        )
+                        conn.commit()
+                    log_event(u.id, "paid_access", "workshop", f"order_{order_id}")
+                    await message.answer(
+                        "<b>Оплата подтверждена! Добро пожаловать на воркшоп 🔥</b>\n\n"
+                        f"Вот твоя персональная одноразовая ссылка в закрытую группу:\n{invite.invite_link}\n\n"
+                        "<i>Ссылка сработает ровно 1 раз — заходи прямо сейчас и начинай с первого урока.</i>"
+                    )
+                except Exception as exc:
+                    log.error("Failed to create workshop invite link: %s", exc)
+                    await message.answer(
+                        f"Оплата по заказу <code>#{order_id}</code> видна, но не удалось выдать ссылку автоматически. "
+                        "Перешли это сообщение Роману: https://t.me/RomaKaifa"
+                    )
+                return
+
     magnet_key, source = parse_start_payload(command.args, cfg)
     upsert_user(u.id, u.username, u.first_name, magnet=magnet_key, source=source)
     log_event(u.id, "start", magnet_key or "", source)
